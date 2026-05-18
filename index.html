@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barber Shop Juziuk — Głuchołazy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root{
+  --cream:#F7F3EC;--cream2:#EDE8DF;--red:#C41E3A;--red2:#A01830;
+  --navy:#1A3166;--navy2:#0F1F45;--white:#FFFFFF;
+  --ink:#1C1211;--muted:#7A6F68;--border:#D9D2C8;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none;padding-bottom:40px}
+
+#cur{position:fixed;width:12px;height:12px;background:var(--red);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s}
+#cur.big{width:40px;height:40px;background:rgba(196,30,58,.15);border:1px solid var(--red)}
+
+.pole-stripe{height:7px;background:repeating-linear-gradient(-45deg,var(--red) 0,var(--red) 8px,#fff 8px,#fff 16px,var(--navy) 16px,var(--navy) 24px,#fff 24px,#fff 32px);width:100%}
+
+/* NAV */
+nav{position:fixed;top:7px;left:0;right:0;z-index:100;background:var(--white);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 40px;height:62px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{display:flex;align-items:center;gap:12px}
+.logo-pole{width:16px;height:40px;border-radius:8px;overflow:hidden;flex-shrink:0;background:repeating-linear-gradient(180deg,var(--red) 0,var(--red) 6px,#fff 6px,#fff 12px,var(--navy) 12px,var(--navy) 18px,#fff 18px,#fff 24px,var(--red) 24px,var(--red) 30px,#fff 30px,#fff 40px);border:1px solid var(--border)}
+.logo-text{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.06em;color:var(--ink);line-height:1.1}
+.logo-sub{font-size:.58rem;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;display:block}
+nav ul{display:flex;gap:28px;list-style:none}
+nav a{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);text-decoration:none;transition:color .2s}
+nav a:hover{color:var(--red)}
+.nav-cta{background:var(--red);color:var(--white)!important;padding:9px 20px;transition:background .2s!important}
+.nav-cta:hover{background:var(--red2)!important}
+@media(max-width:768px){nav ul{display:none}.nav-inner{padding:0 20px}}
+
+/* HERO */
+.hero{height:100vh;display:flex;flex-direction:column;max-width:100%;margin:0}
+.hero-cols{flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0 60px;max-width:1200px;margin:0 auto;width:100%;padding-top:80px;padding-bottom:40px}
+.hero-band{width:100%;flex-shrink:0}
+.hero-left{display:flex;flex-direction:column;justify-content:center}
+.hero-right{display:flex;flex-direction:column;justify-content:center;padding-left:60px;border-left:1px solid var(--border)}
+.hero-eyebrow{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:16px;opacity:0;transform:translateY(12px)}
+.hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,9.5vw,10rem);line-height:.9;margin-bottom:0}
+.h1-line{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.h1-inner{display:block;transform:translateY(110%)}
+.h1-red{color:var(--red)}
+.h1-outline{-webkit-text-stroke:2px var(--navy);color:transparent}
+.hero-rule{width:56px;height:3px;background:var(--red);margin-bottom:22px;opacity:0}
+.hero-sub{font-family:'Lora',serif;font-size:1rem;color:var(--muted);line-height:1.75;margin-bottom:28px;opacity:0;transform:translateY(14px)}
+.hero-actions{display:flex;gap:12px;align-items:center;opacity:0;transform:translateY(14px);flex-wrap:wrap}
+.btn-primary{background:var(--red);color:var(--white);padding:14px 30px;font-size:.73rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;font-family:'DM Sans',sans-serif;font-weight:500;transition:background .2s,transform .15s;display:inline-block;cursor:pointer;border:none}
+.btn-primary:hover{background:var(--red2);transform:translateY(-2px)}
+.btn-outline{border:2px solid var(--navy);color:var(--navy);padding:12px 26px;font-size:.73rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;font-family:'DM Sans',sans-serif;font-weight:500;transition:all .2s;display:inline-block}
+.btn-outline:hover{background:var(--navy);color:var(--white)}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:28px;padding-top:24px;border-top:1px solid var(--border);opacity:0}
+.stat-item{display:flex;flex-direction:column;gap:3px}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;color:var(--ink);letter-spacing:.03em}
+.stat-lbl{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hero-badge{width:130px;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--red);border-radius:50%;text-align:center;background:var(--white);box-shadow:0 0 0 6px var(--cream),0 0 0 8px rgba(196,30,58,.25);margin-top:24px;align-self:flex-start;opacity:0}
+.badge-top{font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.badge-main{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--red);line-height:1.1;margin:4px 0}
+.badge-sub{font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
+@media(max-width:900px){
+  .hero{height:auto;min-height:100svh;min-height:100vh}
+  .hero-cols{grid-template-columns:1fr;padding:0 20px;padding-top:88px;padding-bottom:56px;gap:40px}
+  .hero-right{padding-left:0;border-left:none;border-top:1px solid var(--border);padding-top:32px}
+  .hero-badge{align-self:auto}
+  .hero-h1{font-size:clamp(3.8rem,14vw,6rem)}
+}
+
+/* MARQUEE BAND */
+.red-band{background:var(--red);height:40px;overflow:hidden;position:fixed;bottom:0;left:0;right:0;z-index:98;display:flex;align-items:center}
+.marquee-track{white-space:nowrap;animation:marquee 24s linear infinite;font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:.16em;color:rgba(255,255,255,.9)}
+.marquee-track span{margin:0 32px;opacity:.6}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTIONS */
+.section{padding:84px 60px;max-width:1200px;margin:0 auto}
+@media(max-width:768px){.section{padding:56px 20px}}
+.eyebrow{font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,4.5vw,3.8rem);color:var(--ink);letter-spacing:.03em;margin-bottom:44px;line-height:1}
+
+/* SERVICES */
+#services-wrap{background:var(--white)}
+.svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border)}
+@media(max-width:960px){.svc-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.svc-grid{grid-template-columns:1fr}}
+.svc-card{background:var(--white);padding:30px 26px;cursor:pointer;transition:background .2s;position:relative;overflow:hidden;opacity:0;transform:translateY(20px)}
+.svc-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.svc-card:hover{background:var(--cream)}
+.svc-card:hover::after,.svc-card.sel::after{transform:scaleX(1)}
+.svc-card.sel{background:var(--cream)}
+.sel-check{display:none;position:absolute;top:10px;right:10px;width:22px;height:22px;background:var(--red);border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700}
+.svc-card.sel .sel-check{display:flex}
+.svc-num{font-family:'Bebas Neue',sans-serif;font-size:.85rem;color:var(--border);letter-spacing:.1em;margin-bottom:14px}
+.svc-card.sel .svc-num{color:var(--red)}
+.svc-name{font-family:'Lora',serif;font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:10px;line-height:1.3}
+.svc-price{font-family:'Bebas Neue',sans-serif;font-size:2.1rem;color:var(--red);display:block;margin-bottom:6px;letter-spacing:.02em}
+.svc-dur{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:5px}
+.svc-dur svg{width:12px;height:12px;fill:none;stroke:currentColor}
+
+.divider{height:1px;background:var(--border)}
+
+/* BOOKING */
+#booking-wrap{background:var(--cream2)}
+.bk-wrap{max-width:720px;margin:0 auto}
+.steps-bar{display:flex;align-items:center;margin-bottom:44px}
+.step-item{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
+.step-num{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.05rem;color:var(--muted);transition:all .3s;background:var(--white)}
+.step-num.active{border-color:var(--red);color:var(--red)}
+.step-num.done{border-color:var(--red);background:var(--red);color:var(--white)}
+.step-lbl{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.step-lbl.active{color:var(--red)}
+.step-line{flex:1;height:1px;background:var(--border);margin:0 6px;margin-bottom:22px;transition:background .3s}
+.step-line.done{background:var(--red)}
+
+.panel{display:none;opacity:0}
+.panel.active{display:block;opacity:1}
+
+.wiz-svc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:28px}
+@media(max-width:540px){.wiz-svc-grid{grid-template-columns:1fr}}
+.wiz-svc{background:var(--white);border:1px solid var(--border);padding:14px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all .2s}
+.wiz-svc:hover,.wiz-svc.sel{border-color:var(--red)}
+.wiz-svc.sel{box-shadow:inset 3px 0 0 var(--red)}
+.wiz-svc-name{font-size:.88rem;color:var(--ink);font-weight:500}
+.wiz-svc-time{font-size:.7rem;color:var(--muted);margin-top:2px}
+.wiz-svc-price{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;color:var(--red)}
+
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;max-width:560px;margin-left:auto;margin-right:auto}
+.cal-month{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;color:var(--ink);letter-spacing:.04em}
+.cal-nav{background:none;border:1px solid var(--border);color:var(--ink);width:30px;height:30px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.cal-nav:hover{background:var(--red);border-color:var(--red);color:var(--white)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:14px;max-width:560px;margin-left:auto;margin-right:auto}
+.cal-dh{text-align:center;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:7px 0}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:.84rem;color:var(--ink);cursor:pointer;border:1px solid transparent;transition:all .2s;max-height:52px;position:relative}
+.cal-day:hover:not(.dis):not(.empty){border-color:var(--red);color:var(--red)}
+.cal-day.sel{background:var(--red);color:var(--white);font-weight:600}
+.cal-day.dis{color:var(--border);cursor:not-allowed}
+.cal-day.today{color:var(--red);font-weight:600}
+.cal-day.today::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--red)}
+
+.slots-lbl{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.slots-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:22px}
+@media(max-width:540px){.slots-grid{grid-template-columns:repeat(4,1fr)}}
+.slot{padding:8px 4px;text-align:center;font-size:.78rem;background:var(--white);border:1px solid var(--border);cursor:pointer;transition:all .2s;color:var(--ink)}
+.slot:hover:not(.occ){border-color:var(--red);color:var(--red)}
+.slot.sel{background:var(--red);color:var(--white);border-color:var(--red)}
+.slot.occ{background:var(--cream2);color:var(--border);cursor:not-allowed;text-decoration:line-through}
+
+.barbers-row{display:flex;gap:10px;margin-bottom:24px}
+.barber{flex:1;background:var(--white);border:1px solid var(--border);padding:18px 14px;text-align:center;cursor:pointer;transition:all .2s}
+.barber:hover,.barber.sel{border-color:var(--red);box-shadow:inset 0 3px 0 var(--red)}
+.b-av{width:48px;height:48px;background:var(--cream);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.05rem;color:var(--red);margin:0 auto 8px;border:1px solid var(--border)}
+.b-name{font-size:.82rem;color:var(--ink)}
+
+.wiz-nav{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--ink);padding:11px 22px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn-wiz{background:var(--red);color:var(--white);border:none;padding:11px 26px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.btn-wiz:hover{background:var(--red2)}
+.btn-wiz:disabled{background:var(--border);cursor:not-allowed}
+
+.sum-box{background:var(--white);border:1px solid var(--border);border-left:4px solid var(--red);padding:22px 26px;margin-bottom:24px}
+.sum-title{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.06em;color:var(--ink);margin-bottom:14px}
+.sum-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--cream2);font-size:.83rem}
+.sum-row:last-child{border-bottom:none}
+.sum-row span:last-child{font-weight:500;color:var(--navy)}
+
+.bk-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px}
+@media(max-width:540px){.bk-form{grid-template-columns:1fr}}
+.f-group{display:flex;flex-direction:column;gap:7px}
+.f-lbl{font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.f-inp{border:1px solid var(--border);background:var(--white);padding:11px 14px;font-size:.88rem;font-family:'DM Sans',sans-serif;color:var(--ink);outline:none;transition:border-color .2s}
+.f-inp:focus{border-color:var(--red)}
+
+/* SUCCESS */
+#success{position:fixed;inset:0;background:rgba(15,31,69,.97);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0;pointer-events:none;transition:opacity .4s;padding:40px}
+#success.on{opacity:1;pointer-events:auto}
+.s-svg{width:76px;height:76px}
+.s-circ{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:276;stroke-dashoffset:276}
+.s-chk{fill:none;stroke:var(--red);stroke-width:2.5;stroke-dasharray:60;stroke-dashoffset:60}
+#success.on .s-circ{animation:drawC .6s .1s ease forwards}
+#success.on .s-chk{animation:drawK .4s .7s ease forwards}
+@keyframes drawC{to{stroke-dashoffset:0}}
+@keyframes drawK{to{stroke-dashoffset:0}}
+.s-title{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--white);letter-spacing:.06em}
+.s-sub{font-size:.88rem;color:rgba(255,255,255,.6);font-family:'Lora',serif;font-style:italic}
+.s-sum{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:22px 28px;width:100%;max-width:400px}
+.s-sum .sum-row{color:rgba(255,255,255,.75);border-bottom-color:rgba(255,255,255,.08)}
+.s-sum .sum-title{color:var(--white)}
+.s-sum .sum-row span:last-child{color:rgba(255,255,255,.95)}
+.s-sms{font-size:.75rem;color:rgba(255,255,255,.4);letter-spacing:.1em}
+
+/* CALCULATOR */
+#calc-wrap{background:var(--navy2);padding:84px 60px}
+@media(max-width:768px){#calc-wrap{padding:56px 20px}}
+#calc-wrap .eyebrow{color:rgba(196,30,58,.9)}
+#calc-wrap .sec-title{color:var(--white)}
+.calc-inner{max-width:1200px;margin:0 auto}
+.calc-explain{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-left:3px solid var(--red);padding:22px 26px;margin-bottom:32px;max-width:680px}
+.calc-explain-title{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.06em;color:var(--white);margin-bottom:8px}
+.calc-explain-list{list-style:none;display:flex;flex-direction:column;gap:7px}
+.calc-explain-list li{font-size:.82rem;color:rgba(255,255,255,.55);line-height:1.6;padding-left:18px;position:relative}
+.calc-explain-list li::before{content:'→';position:absolute;left:0;color:var(--red)}
+.calc-explain-list strong{color:rgba(255,255,255,.85)}
+.calc-explain-src{font-size:.67rem;color:rgba(255,255,255,.3);margin-top:10px;letter-spacing:.08em}
+.calc-inputs{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-bottom:40px}
+@media(max-width:640px){.calc-inputs{grid-template-columns:1fr}}
+.c-group{display:flex;flex-direction:column;gap:9px}
+.c-lbl{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.c-val{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;color:var(--white);line-height:1}
+input[type=range]{width:100%;accent-color:var(--red);height:2px;cursor:pointer}
+input[type=number]{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--white);padding:11px 14px;font-size:.95rem;font-family:'DM Sans',sans-serif;width:100%;outline:none}
+input[type=number]:focus{border-color:var(--red)}
+.chart-wrap{background:rgba(0,0,0,.25);padding:22px;margin-bottom:32px}
+canvas{display:block;width:100%!important}
+.savings{text-align:center;margin-bottom:44px}
+.sav-lbl{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:8px}
+.sav-num{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,8vw,5.5rem);color:var(--red);letter-spacing:.02em;line-height:1}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:640px){.cmp-grid{grid-template-columns:1fr}}
+.cmp-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);padding:28px 24px;position:relative}
+.cmp-card.bad{border-top:3px solid #e05555}
+.cmp-card.good{border-top:3px solid var(--red)}
+.rec{position:absolute;top:-11px;right:16px;background:var(--red);color:var(--white);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;padding:3px 10px}
+.cmp-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--white);letter-spacing:.04em;margin-bottom:18px}
+.cmp-feat{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.82rem;color:rgba(255,255,255,.6);align-items:flex-start}
+.cmp-feat:last-child{border-bottom:none}
+.ix{color:#e05555;font-size:.95rem;flex-shrink:0}
+.ic{color:#5cb85c;font-size:.95rem;flex-shrink:0}
+
+/* FOOTER */
+footer{background:var(--ink);padding:56px 60px 36px;color:rgba(255,255,255,.45)}
+.footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px;margin-bottom:36px}
+@media(max-width:768px){.footer-inner{grid-template-columns:1fr;gap:24px}.footer-bottom{flex-direction:column;gap:12px;text-align:center}}
+.ft-logo{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--white);letter-spacing:.06em;margin-bottom:7px;display:block}
+.ft-desc{font-size:.8rem;line-height:1.7;color:rgba(255,255,255,.38)}
+.ft-head{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:14px}
+.ft-item{font-size:.82rem;color:rgba(255,255,255,.5);margin-bottom:7px;display:block}
+.ft-item a{color:inherit;text-decoration:none;transition:color .2s}
+.ft-item a:hover{color:var(--red)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.07);padding-top:24px;max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;font-size:.72rem}
+.demo-tag{background:var(--red);color:var(--white);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+
+<div class="pole-stripe"></div>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-pole"></div>
+      <div>
+        <span class="logo-text">Barber Shop Juziuk</span>
+        <span class="logo-sub">Głuchołazy · Rynek 3</span>
+      </div>
+    </div>
+    <ul>
+      <li><a href="#services-wrap">Usługi</a></li>
+      <li><a href="#booking-wrap">Rezerwacja</a></li>
+      <li><a href="#calc-wrap">Kalkulator</a></li>
+      <li><a href="#booking-wrap" class="nav-cta">Zarezerwuj</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section style="padding-top:7px">
+  <div class="hero">
+    <div class="hero-cols">
+      <!-- LEWA: duży napis -->
+      <div class="hero-left">
+        <p class="hero-eyebrow">Głuchołazy · Rynek 3 · od 2020</p>
+        <h1 class="hero-h1">
+          <span class="h1-line"><span class="h1-inner">Twój</span></span>
+          <span class="h1-line"><span class="h1-inner h1-red">Styl,</span></span>
+          <span class="h1-line"><span class="h1-inner h1-outline">Twoje</span></span>
+          <span class="h1-line"><span class="h1-inner">Zasady.</span></span>
+        </h1>
+      </div>
+      <!-- PRAWA: wszystko ważne -->
+      <div class="hero-right">
+        <div class="hero-rule"></div>
+        <p class="hero-sub">Klasyczne rzemiosło barberskie w sercu Głuchołaz. Rezerwuj online — bez aplikacji, bez czekania.</p>
+        <div class="hero-actions">
+          <a href="#booking-wrap" class="btn-primary">Zarezerwuj wizytę</a>
+          <a href="#services-wrap" class="btn-outline">Cennik</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item"><span class="stat-val" id="cnt-rating">★ 0</span><span class="stat-lbl">Ocena Google</span></div>
+          <div class="stat-item"><span class="stat-val" id="cnt-reviews">0</span><span class="stat-lbl">Opinii</span></div>
+          <div class="stat-item"><span class="stat-val" id="cnt-years">0</span><span class="stat-lbl">Lat doświadczenia</span></div>
+        </div>
+        <div class="hero-badge">
+          <span class="badge-top">Wyróżnienie</span>
+          <span class="badge-main">Złota<br>Firma</span>
+          <span class="badge-sub">Orły Fryzjerstwa</span>
+        </div>
+      </div>
+    </div>
+    <!-- PASEK NA DOLE HERO -->
+    <div class="hero-band">
+      <div class="red-band">
+        <div class="marquee-track">
+          ★ ZŁOTA FIRMA <span>·</span> ORŁY FRYZJERSTWA <span>·</span> RYNEK 3, GŁUCHOŁAZY <span>·</span> PON–SOB 9:00–18:00 <span>·</span> 726 164 059 <span>·</span>
+          ★ ZŁOTA FIRMA <span>·</span> ORŁY FRYZJERSTWA <span>·</span> RYNEK 3, GŁUCHOŁAZY <span>·</span> PON–SOB 9:00–18:00 <span>·</span> 726 164 059 <span>·</span>
+          ★ ZŁOTA FIRMA <span>·</span> ORŁY FRYZJERSTWA <span>·</span> RYNEK 3, GŁUCHOŁAZY <span>·</span> PON–SOB 9:00–18:00 <span>·</span> 726 164 059 <span>·</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pole-stripe"></div>
+
+<div id="services-wrap">
+  <div class="section">
+    <p class="eyebrow">Nasze usługi</p>
+    <h2 class="sec-title">Cennik</h2>
+    <div class="svc-grid" id="svc-grid"></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div id="booking-wrap">
+  <div class="section">
+    <p class="eyebrow">Rezerwacja online</p>
+    <h2 class="sec-title">Zarezerwuj wizytę</h2>
+    <div class="bk-wrap">
+      <div class="steps-bar">
+        <div class="step-item"><div class="step-num active" id="ps1">1</div><span class="step-lbl active" id="psl1">Usługa</span></div>
+        <div class="step-line" id="pl1"></div>
+        <div class="step-item"><div class="step-num" id="ps2">2</div><span class="step-lbl" id="psl2">Termin</span></div>
+        <div class="step-line" id="pl2"></div>
+        <div class="step-item"><div class="step-num" id="ps3">3</div><span class="step-lbl" id="psl3">Dane</span></div>
+      </div>
+
+      <div class="panel active" id="p1">
+        <div class="wiz-svc-grid" id="wiz-grid"></div>
+        <div class="wiz-nav"><button class="btn-wiz" id="s1next" disabled onclick="go(2)">Dalej →</button></div>
+      </div>
+
+      <div class="panel" id="p2">
+        <div id="p2-cal">
+          <p class="slots-lbl" style="margin-bottom:10px">Wybierz datę</p>
+          <div class="cal-head">
+            <button class="cal-nav" id="cprev">‹</button>
+            <span class="cal-month" id="cmonth"></span>
+            <button class="cal-nav" id="cnext">›</button>
+          </div>
+          <div class="cal-grid" id="cgrid"></div>
+          <div class="wiz-nav"><button class="btn-ghost" onclick="go(1)">← Wstecz</button></div>
+        </div>
+        <div id="p2-time" style="display:none;opacity:0">
+          <p class="slots-lbl" id="p2-date-lbl" style="margin-bottom:14px;color:var(--red);font-size:.78rem;letter-spacing:.12em"></p>
+          <p class="slots-lbl">Dostępne godziny</p>
+          <div class="slots-grid" id="sgrid"></div>
+          <p class="slots-lbl" style="margin-top:14px">Fryzjer</p>
+          <div class="barbers-row">
+            <div class="barber" onclick="pickBarber(this,'Mateusz')">
+              <div class="b-av">MJ</div><div class="b-name">Mateusz</div>
+            </div>
+            <div class="barber" onclick="pickBarber(this,'Sandra')">
+              <div class="b-av">SA</div><div class="b-name">Sandra</div>
+            </div>
+            <div class="barber" onclick="pickBarber(this,'Ania')">
+              <div class="b-av">AN</div><div class="b-name">Ania</div>
+            </div>
+          </div>
+          <div class="wiz-nav">
+            <button class="btn-ghost" onclick="backToCal()">← Zmień datę</button>
+            <button class="btn-wiz" id="s2next" disabled onclick="go(3)">Dalej →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="p3">
+        <div class="sum-box" id="bk-sum"></div>
+        <div class="bk-form">
+          <div class="f-group"><label class="f-lbl">Imię i nazwisko</label><input class="f-inp" id="fname" type="text" placeholder="Jan Kowalski"></div>
+          <div class="f-group"><label class="f-lbl">Numer telefonu</label><input class="f-inp" id="fphone" type="tel" placeholder="+48 123 456 789"></div>
+        </div>
+        <div class="wiz-nav">
+          <button class="btn-ghost" onclick="go(2)">← Wstecz</button>
+          <button class="btn-wiz" onclick="confirmBook()">Potwierdź wizytę</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pole-stripe"></div>
+
+<div id="success">
+  <svg class="s-svg" viewBox="0 0 90 90"><circle class="s-circ" cx="45" cy="45" r="44"/><polyline class="s-chk" points="24,47 38,61 66,31"/></svg>
+  <h2 class="s-title">Wizyta potwierdzona!</h2>
+  <p class="s-sub">Do zobaczenia w Barber Shop Juziuk</p>
+  <div class="s-sum sum-box" id="s-sum"></div>
+  <p class="s-sms">📱 Mateusz otrzyma powiadomienie SMS</p>
+  <button class="btn-primary" onclick="closeSuccess()" style="cursor:pointer">Wróć na stronę główną</button>
+</div>
+
+<div id="calc-wrap">
+  <div class="calc-inner">
+    <p class="eyebrow">Analiza kosztów</p>
+    <h2 class="sec-title">Ile kosztuje Booksy naprawdę?</h2>
+    <div class="calc-explain">
+      <p class="calc-explain-title">Skąd biorą się te liczby?</p>
+      <p style="font-size:.8rem;color:rgba(255,255,255,.45);margin-bottom:12px;line-height:1.6">Dane pochodzą z oficjalnego cennika <span style="color:var(--red)">biz.booksy.com</span>:</p>
+      <ul class="calc-explain-list">
+        <li><strong>145 zł netto/mies.</strong> — podstawowy abonament Booksy dla 1 pracownika</li>
+        <li><strong>+35 zł netto/mies.</strong> — za każdego kolejnego fryzjera</li>
+        <li><strong>Jednorazowa opłata za stronę</strong> — płacisz raz, strona działa bezterminowo</li>
+      </ul>
+      <p class="calc-explain-src">Źródło: biz.booksy.com/pl-pl/cennik · stan na maj 2026</p>
+    </div>
+    <div class="calc-inputs">
+      <div class="c-group">
+        <span class="c-lbl">Liczba fryzjerów</span>
+        <span class="c-val" id="barbval">1</span>
+        <input type="range" id="barbslider" min="1" max="9" value="1" oninput="calcUpdate()">
+        <span style="font-size:.68rem;color:rgba(255,255,255,.3);margin-top:3px">145 zł + 35 zł za każdego kolejnego / mies.</span>
+      </div>
+      <div class="c-group">
+        <span class="c-lbl">Jednorazowa opłata za stronę (zł)</span>
+        <input type="number" id="scost" value="3000" oninput="calcUpdate()">
+        <span style="font-size:.68rem;color:rgba(255,255,255,.3);margin-top:3px">Własna strona — płacisz raz, używasz zawsze</span>
+      </div>
+    </div>
+    <div class="chart-wrap"><canvas id="chart" height="310"></canvas></div>
+    <div class="savings">
+      <p class="sav-lbl">Po 3 latach oszczędzasz</p>
+      <div class="sav-num" id="savnum">0 zł</div>
+    </div>
+    <div class="cmp-grid">
+      <div class="cmp-card bad">
+        <h3 class="cmp-title">Booksy</h3>
+        <div class="cmp-feat"><span class="ix">✕</span><span>145 zł netto/mies abonament</span></div>
+        <div class="cmp-feat"><span class="ix">✕</span><span>+35 zł/mies za każdego pracownika</span></div>
+        <div class="cmp-feat"><span class="ix">✕</span><span>Boost: 45% prowizji od 1. wizyty nowego klienta</span></div>
+        <div class="cmp-feat"><span class="ix">✕</span><span>Klienci należą do platformy</span></div>
+        <div class="cmp-feat"><span class="ix">✕</span><span>Tracisz klientów przy odejściu</span></div>
+      </div>
+      <div class="cmp-card good">
+        <div class="rec">Polecamy</div>
+        <h3 class="cmp-title">Własna strona</h3>
+        <div class="cmp-feat"><span class="ic">✓</span><span>Jednorazowa inwestycja</span></div>
+        <div class="cmp-feat"><span class="ic">✓</span><span>0 zł miesięcznie</span></div>
+        <div class="cmp-feat"><span class="ic">✓</span><span>Klienci są twoi na zawsze</span></div>
+        <div class="cmp-feat"><span class="ic">✓</span><span>Pełna kontrola nad wyglądem</span></div>
+        <div class="cmp-feat"><span class="ic">✓</span><span>Własna domena i marka</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pole-stripe"></div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <span class="ft-logo">Barber Shop Juziuk</span>
+      <p class="ft-desc">Klasyczne rzemiosło barberskie w sercu Głuchołaz od 2020 roku.<br>Złota Firma · Orły Fryzjerstwa.</p>
+    </div>
+    <div>
+      <p class="ft-head">Kontakt</p>
+      <span class="ft-item">Rynek 3, 48-340 Głuchołazy</span>
+      <span class="ft-item"><a href="tel:+48726164059">+48 726 164 059</a></span>
+      <span class="ft-item">Pon–Sob: 09:00–18:00</span>
+    </div>
+    <div>
+      <p class="ft-head">Usługi</p>
+      <span class="ft-item">Strzyżenie</span>
+      <span class="ft-item">Strzyżenie + Broda</span>
+      <span class="ft-item">Golenie brzytwą</span>
+      <span class="ft-item">Pakiet VIP</span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Barber Shop Juziuk</span>
+    <span class="demo-tag">Wersja demonstracyjna</span>
+  </div>
+</footer>
+
+<script>
+const SVCS=[
+  {id:1,name:'Strzyżenie',price:60,dur:'20 min'},
+  {id:2,name:'Strzyżenie + broda',price:120,dur:'1h'},
+  {id:3,name:'Skin Fade',price:60,dur:'20 min'},
+  {id:4,name:'Trymowanie brody',price:60,dur:'20 min'},
+  {id:5,name:'Stylizacja zarostu',price:100,dur:'40 min'},
+  {id:6,name:'Golenie brzytwą',price:120,dur:'40 min'},
+  {id:7,name:'Pakiet Premium',price:180,dur:'1h 20min'},
+  {id:8,name:'Pakiet VIP',price:240,dur:'1h 20min'},
+];
+const BUSY=['09:00','10:30','13:00','14:30','16:00'];
+const MONTHS_PL=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+const DAYS_PL=['Pn','Wt','Śr','Cz','Pt','Sb','Nd'];
+const bk={svc:null,date:null,time:null,barber:null};
+let step=1,calY,calM;
+
+const cur=document.getElementById('cur');
+let mx=0,my=0,ccx=0,ccy=0;
+if(window.innerWidth>768){
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+  document.addEventListener('mouseover',e=>{
+    cur.classList.toggle('big',e.target.matches('a,button,.svc-card,.barber,.wiz-svc,.slot,.cal-day:not(.dis),.cal-nav'));
+  });
+  (function loop(){ccx+=(mx-ccx)*.12;ccy+=(my-ccy)*.12;cur.style.left=ccx+'px';cur.style.top=ccy+'px';requestAnimationFrame(loop)})();
+}
+
+function renderSvcGrid(){
+  document.getElementById('svc-grid').innerHTML=SVCS.map((s,i)=>`
+    <div class="svc-card" data-id="${s.id}" onclick="pickSvcGrid(${s.id})">
+      <div class="sel-check">✓</div>
+      <div class="svc-num">0${s.id}</div>
+      <div class="svc-name">${s.name}</div>
+      <span class="svc-price">${s.price} zł</span>
+      <div class="svc-dur"><svg viewBox="0 0 24 24" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${s.dur}</div>
+    </div>`).join('');
+}
+function pickSvcGrid(id){
+  document.querySelectorAll('.svc-card').forEach(c=>c.classList.remove('sel'));
+  document.querySelector(`.svc-card[data-id="${id}"]`).classList.add('sel');
+  bk.svc=SVCS.find(s=>s.id===id);
+  setTimeout(()=>{scrollToBk();pickWizSvc(id);},350);
+}
+function renderWizGrid(){
+  document.getElementById('wiz-grid').innerHTML=SVCS.map(s=>`
+    <div class="wiz-svc" data-id="${s.id}" onclick="pickWizSvc(${s.id})">
+      <div class="wiz-svc-left"><span class="wiz-svc-name">${s.name}</span><span class="wiz-svc-time">${s.dur}</span></div>
+      <span class="wiz-svc-price">${s.price} zł</span>
+    </div>`).join('');
+}
+function pickWizSvc(id){
+  document.querySelectorAll('.wiz-svc').forEach(c=>c.classList.remove('sel'));
+  const el=document.querySelector(`.wiz-svc[data-id="${id}"]`);
+  if(el) el.classList.add('sel');
+  bk.svc=SVCS.find(s=>s.id===id);
+  document.getElementById('s1next').disabled=false;
+  document.querySelectorAll('.svc-card').forEach(c=>c.classList.remove('sel'));
+  const gc=document.querySelector(`.svc-card[data-id="${id}"]`);
+  if(gc) gc.classList.add('sel');
+}
+function initCal(){
+  const now=new Date();calY=now.getFullYear();calM=now.getMonth();
+  renderCal();
+  document.getElementById('cprev').onclick=()=>{calM--;if(calM<0){calM=11;calY--;}renderCal()};
+  document.getElementById('cnext').onclick=()=>{calM++;if(calM>11){calM=0;calY++;}renderCal()};
+}
+function renderCal(){
+  document.getElementById('cmonth').textContent=`${MONTHS_PL[calM]} ${calY}`;
+  const today=new Date();today.setHours(0,0,0,0);
+  const first=new Date(calY,calM,1);let dow=first.getDay();dow=dow===0?6:dow-1;
+  const dim=new Date(calY,calM+1,0).getDate();
+  let h=DAYS_PL.map(d=>`<div class="cal-dh">${d}</div>`).join('');
+  for(let i=0;i<dow;i++) h+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=dim;d++){
+    const dt=new Date(calY,calM,d);
+    const dis=dt<today||dt.getDay()===0||dt.getDay()===6;
+    const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isSel=bk.date===ds,isToday=dt.getTime()===today.getTime();
+    let cls='cal-day'+(dis?' dis':'')+(isToday?' today':'')+(isSel&&!dis?' sel':'');
+    h+=`<div class="${cls}"${dis?'':` onclick="pickDate('${ds}',this)"`}>${d}</div>`;
+  }
+  document.getElementById('cgrid').innerHTML=h;
+}
+function pickDate(ds,el){
+  bk.date=ds;bk.time=null;bk.barber=null;
+  document.querySelectorAll('.cal-day').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel');renderSlots();
+  document.getElementById('p2-date-lbl').textContent=fmtDate(ds).toUpperCase();
+  document.getElementById('s2next').disabled=true;
+  document.querySelectorAll('.barber').forEach(b=>b.classList.remove('sel'));
+  const cal=document.getElementById('p2-cal'),time=document.getElementById('p2-time');
+  gsap.to(cal,{opacity:0,x:-40,duration:.25,ease:'power2.in',onComplete:()=>{
+    cal.style.display='none';time.style.display='block';
+    gsap.fromTo(time,{opacity:0,x:40},{opacity:1,x:0,duration:.3,ease:'power2.out'});
+    scrollToBk();
+  }});
+}
+function backToCal(){
+  bk.time=null;bk.barber=null;document.getElementById('s2next').disabled=true;
+  document.querySelectorAll('.barber').forEach(b=>b.classList.remove('sel'));
+  const cal=document.getElementById('p2-cal'),time=document.getElementById('p2-time');
+  gsap.to(time,{opacity:0,x:40,duration:.25,ease:'power2.in',onComplete:()=>{
+    time.style.display='none';cal.style.display='block';
+    gsap.fromTo(cal,{opacity:0,x:-40},{opacity:1,x:0,duration:.3,ease:'power2.out'});
+    scrollToBk();
+  }});
+}
+function renderSlots(){
+  const slots=[];
+  for(let h=9;h<=17;h++) for(let m=0;m<60;m+=30){if(h===17&&m>0)break;slots.push(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`)}
+  document.getElementById('sgrid').innerHTML=slots.map(s=>{
+    const occ=BUSY.includes(s),sel=bk.time===s;
+    return `<div class="slot${occ?' occ':''}${sel&&!occ?' sel':''}"${occ?'':` onclick="pickSlot('${s}',this)"`}>${s}</div>`;
+  }).join('');
+}
+function pickSlot(t,el){bk.time=t;document.querySelectorAll('.slot').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');chk2();}
+function pickBarber(el,name){bk.barber=name;document.querySelectorAll('.barber').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');chk2();}
+function chk2(){document.getElementById('s2next').disabled=!(bk.date&&bk.time&&bk.barber);}
+function go(n){
+  const from=document.getElementById(`p${step}`),to=document.getElementById(`p${n}`),dir=n>step?-30:30;
+  gsap.to(from,{opacity:0,x:-dir,duration:.28,ease:'power2.in',onComplete:()=>{
+    from.classList.remove('active');to.classList.add('active');
+    gsap.fromTo(to,{opacity:0,x:dir},{opacity:1,x:0,duration:.35,ease:'power2.out'});
+    [1,2,3].forEach(i=>{
+      const ps=document.getElementById(`ps${i}`),psl=document.getElementById(`psl${i}`),pl=document.getElementById(`pl${i}`);
+      ps.classList.remove('active','done');psl.classList.remove('active');if(pl)pl.classList.remove('done');
+      if(i<n){ps.classList.add('done');if(pl)pl.classList.add('done');}
+      if(i===n){ps.classList.add('active');psl.classList.add('active');}
+    });
+    step=n;if(n===3)renderBkSum();
+    scrollToBk();
+  }});
+}
+function fmtDate(ds){return new Date(ds+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function renderBkSum(){
+  document.getElementById('bk-sum').innerHTML=`
+    <p class="sum-title">Podsumowanie wizyty</p>
+    <div class="sum-row"><span>Usługa</span><span>${bk.svc.name}</span></div>
+    <div class="sum-row"><span>Cena</span><span>${bk.svc.price} zł</span></div>
+    <div class="sum-row"><span>Data</span><span>${fmtDate(bk.date)}</span></div>
+    <div class="sum-row"><span>Godzina</span><span>${bk.time}</span></div>
+    <div class="sum-row"><span>Fryzjer</span><span>${bk.barber}</span></div>`;
+}
+function scrollToBk(){
+  const el=document.getElementById('booking-wrap');
+  const top=el.getBoundingClientRect().top+window.scrollY-76;
+  window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+}
+function confirmBook(){
+  const name=document.getElementById('fname').value.trim(),phone=document.getElementById('fphone').value.trim();
+  if(!name||!phone){alert('Proszę wypełnić wszystkie pola.');return;}
+  document.getElementById('s-sum').innerHTML=`
+    <p class="sum-title">Szczegóły wizyty</p>
+    <div class="sum-row"><span>Klient</span><span>${name}</span></div>
+    <div class="sum-row"><span>Usługa</span><span>${bk.svc.name}</span></div>
+    <div class="sum-row"><span>Data</span><span>${fmtDate(bk.date)}</span></div>
+    <div class="sum-row"><span>Godzina</span><span>${bk.time}</span></div>
+    <div class="sum-row"><span>Telefon</span><span>${phone}</span></div>`;
+  document.getElementById('success').classList.add('on');document.body.style.overflow='hidden';
+}
+function closeSuccess(){document.getElementById('success').classList.remove('on');document.body.style.overflow='';window.scrollTo({top:0,behavior:'smooth'});}
+
+let cvs,ctx2c;
+function initCalc(){
+  cvs=document.getElementById('chart');ctx2c=cvs.getContext('2d');
+  function resize(){const dpr=window.devicePixelRatio||1;cvs.width=cvs.offsetWidth*dpr;cvs.height=310*dpr;cvs.style.height='310px';ctx2c.setTransform(dpr,0,0,dpr,0,0);calcUpdate();}
+  resize();window.addEventListener('resize',resize);
+}
+function calcUpdate(){
+  const barbers=parseInt(document.getElementById('barbslider').value),site=parseFloat(document.getElementById('scost').value)||3000;
+  document.getElementById('barbval').textContent=barbers;
+  const MONTHS=36,bkMo=145+(barbers-1)*35,booksy=[],own=[];let cross=null;
+  for(let m=1;m<=MONTHS;m++){const b=bkMo*m,o=site;booksy.push(b);own.push(o);if(cross===null&&b>=o)cross=m;}
+  animSav(Math.round(booksy[MONTHS-1]-own[MONTHS-1]));drawChart(booksy,own,cross,MONTHS);
+}
+function animSav(tgt){
+  const el=document.getElementById('savnum'),from=parseInt(el.dataset.v||0);el.dataset.v=tgt;
+  const t0=performance.now();
+  (function s(now){const p=Math.min((now-t0)/650,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(tgt-from)*e).toLocaleString('pl-PL')+' zł';if(p<1)requestAnimationFrame(s);})(performance.now());
+}
+function drawChart(booksy,own,cross,N){
+  const W=cvs.offsetWidth,H=310,pad={t:28,r:36,b:46,l:64};
+  ctx2c.clearRect(0,0,W,H);
+  const cw=W-pad.l-pad.r,ch=H-pad.t-pad.b,mx=Math.max(...booksy,...own)*1.1;
+  const X=i=>pad.l+(i/(N-1))*cw,Y=v=>pad.t+ch-(v/mx)*ch;
+  ctx2c.strokeStyle='rgba(255,255,255,.06)';ctx2c.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+(i/4)*ch;ctx2c.beginPath();ctx2c.moveTo(pad.l,y);ctx2c.lineTo(W-pad.r,y);ctx2c.stroke();
+    ctx2c.fillStyle='rgba(255,255,255,.3)';ctx2c.font='11px DM Sans,sans-serif';ctx2c.textAlign='right';
+    ctx2c.fillText(Math.round((mx-(i/4)*mx)/1000)+'k',pad.l-8,y+4);
+  }
+  ctx2c.fillStyle='rgba(255,255,255,.3)';ctx2c.textAlign='center';ctx2c.font='11px DM Sans,sans-serif';
+  [1,6,12,18,24,30,36].forEach(m=>ctx2c.fillText(m+'m',X(m-1),H-10));
+  if(cross){
+    ctx2c.strokeStyle='rgba(196,30,58,.5)';ctx2c.lineWidth=1;ctx2c.setLineDash([4,4]);
+    ctx2c.beginPath();ctx2c.moveTo(X(cross-1),pad.t);ctx2c.lineTo(X(cross-1),H-pad.b);ctx2c.stroke();ctx2c.setLineDash([]);
+    ctx2c.fillStyle='rgba(196,30,58,.9)';ctx2c.font='bold 10px DM Sans,sans-serif';
+    ctx2c.textAlign=cross>N*.7?'right':'left';
+    ctx2c.fillText(`↑ ROI mies. ${cross}`,X(cross-1)+(cross>N*.7?-8:8),pad.t+16);
+  }
+  ctx2c.strokeStyle='rgba(220,60,60,.85)';ctx2c.lineWidth=2.5;ctx2c.lineJoin='round';ctx2c.setLineDash([]);
+  ctx2c.beginPath();booksy.forEach((v,i)=>{i===0?ctx2c.moveTo(X(i),Y(v)):ctx2c.lineTo(X(i),Y(v))});ctx2c.stroke();
+  ctx2c.strokeStyle='rgba(90,180,90,.85)';ctx2c.lineWidth=2.5;
+  ctx2c.beginPath();own.forEach((v,i)=>{i===0?ctx2c.moveTo(X(i),Y(v)):ctx2c.lineTo(X(i),Y(v))});ctx2c.stroke();
+  const lx=W-pad.r-140,lt=pad.t+8;
+  ctx2c.fillStyle='rgba(220,60,60,.85)';ctx2c.fillRect(lx,lt,18,2);
+  ctx2c.fillStyle='rgba(255,255,255,.5)';ctx2c.font='11px DM Sans,sans-serif';ctx2c.textAlign='left';ctx2c.fillText('Booksy',lx+22,lt+5);
+  ctx2c.fillStyle='rgba(90,180,90,.85)';ctx2c.fillRect(lx,lt+18,18,2);ctx2c.fillText('Własna strona',lx+22,lt+23);
+}
+
+function initHero(){
+  gsap.registerPlugin(ScrollTrigger);
+  const tl=gsap.timeline({defaults:{ease:'power3.out'}});
+  tl.to('.hero-eyebrow',{opacity:1,y:0,duration:.7,delay:.2})
+    .to('.h1-inner',{y:'0%',duration:.85,stagger:.09},'-=.3')
+    .to('.hero-rule',{opacity:1,duration:.4},'-=.1')
+    .to('.hero-sub',{opacity:1,y:0,duration:.6},'-=.2')
+    .to('.hero-actions',{opacity:1,y:0,duration:.5},'-=.3')
+    .to('.hero-stats',{opacity:1,duration:.4},'-=.2')
+    .to('.hero-badge',{opacity:1,duration:.4,scale:1},'-=.1');
+}
+function initCounters(){
+  let done=false;
+  const obs=new IntersectionObserver(e=>{if(!e[0].isIntersecting||done)return;done=true;
+    countUp('cnt-rating','★ ',4.9,1,1600);countUp('cnt-reviews','',359,0,1800);countUp('cnt-years','',5,0,1400,' lat');
+  },{threshold:.5});
+  obs.observe(document.querySelector('.hero-stats'));
+}
+function countUp(id,pre,tgt,fix,dur,suf=''){
+  const el=document.getElementById(id),t0=performance.now();
+  (function s(now){const p=Math.min((now-t0)/dur,1),e=1-Math.pow(1-p,3);el.textContent=pre+(e*tgt).toFixed(fix)+suf;if(p<1)requestAnimationFrame(s);})(performance.now());
+}
+function initScroll(){
+  gsap.utils.toArray('.svc-card').forEach((c,i)=>{
+    gsap.to(c,{opacity:1,y:0,duration:.5,ease:'power2.out',delay:(i%4)*.07,scrollTrigger:{trigger:c,start:'top 94%'}});
+  });
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderSvcGrid();renderWizGrid();initCal();initHero();initCounters();initScroll();
+  setTimeout(initCalc,100);
+});
+</script>
+</body>
+</html>
